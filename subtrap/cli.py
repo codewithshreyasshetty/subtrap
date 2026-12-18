@@ -2,23 +2,30 @@ import argparse
 import json
 import sys
 from datetime import date
+from pathlib import Path
 
 from . import __version__
 from .detect import detect
-from .io import load_csv
+from .io import load_csv, load_ofx
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="subtrap", description="Find the subscriptions hiding in your bank statement. Nothing leaves your computer.")
-    p.add_argument("csv", nargs="+", help="one or more CSV exports from your bank or card")
+    p.add_argument("statement", nargs="+", help="one or more CSV, OFX or QFX exports from your bank or card")
     p.add_argument("--json", action="store_true", help="machine-readable output")
-    p.add_argument("--dayfirst", action="store_true", help="dates look like 31/01/2026")
-    p.add_argument("--charges-positive", action="store_true", help="your bank writes charges as positive numbers")
+    p.add_argument("--dayfirst", action="store_true", help="CSV dates look like 31/01/2026")
+    p.add_argument("--charges-positive", action="store_true", help="your CSV writes charges as positive numbers")
     p.add_argument("--version", action="version", version=f"subtrap {__version__}")
     a = p.parse_args(argv)
     txns = []
-    for path in a.csv:
-        txns += load_csv(path, charges_negative=False if a.charges_positive else None, dayfirst=a.dayfirst)
+    for path in a.statement:
+        if Path(path).suffix.lower() in {".ofx", ".qfx"}:
+            try:
+                txns += load_ofx(path)
+            except (OSError, ValueError) as e:
+                p.error(f"{path}: {e}")
+        else:
+            txns += load_csv(path, charges_negative=False if a.charges_positive else None, dayfirst=a.dayfirst)
     today = max((t.day for t in txns), default=date.today())
     subs = detect(txns, today=today)
     if a.json:
@@ -27,7 +34,7 @@ def main(argv=None):
         return
     active = [s for s in subs if "looks stopped" not in s.flags]
     if not subs:
-        print("No recurring charges found. Either you're very disciplined or the CSV needs more months (3+ works best).")
+        print("No recurring charges found. Either you're very disciplined or the statement needs more months (3+ works best).")
         return
     print(f"\n  subtrap found {len(active)} active subscription(s)\n")
     for s in subs:
