@@ -8,6 +8,7 @@ from . import __version__
 from .detect import detect
 from .io import load_csv, load_ofx
 from .report import render_html
+from .ics import render_ics
 
 
 def main(argv=None):
@@ -15,6 +16,7 @@ def main(argv=None):
     p.add_argument("statement", nargs="+", help="one or more CSV, OFX or QFX exports from your bank or card")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.add_argument("--html", metavar="FILE", help="also write a report you can open in a browser")
+    p.add_argument("--ics", metavar="FILE", help="calendar reminders 3 days before each renewal")
     p.add_argument("--dayfirst", action="store_true", help="CSV dates look like 31/01/2026")
     p.add_argument("--charges-positive", action="store_true", help="your CSV writes charges as positive numbers")
     p.add_argument("--version", action="version", version=f"subtrap {__version__}")
@@ -33,6 +35,9 @@ def main(argv=None):
     if a.html:
         Path(a.html).write_text(render_html(subs, today), encoding="utf-8")
         print(f"  report written to {a.html}", file=sys.stderr)
+    if a.ics:
+        Path(a.ics).write_text(render_ics(subs, today), encoding="utf-8", newline="")
+        print(f"  reminders written to {a.ics}", file=sys.stderr)
     if a.json:
         json.dump([{**s.__dict__, "first": str(s.first), "last": str(s.last)} for s in subs], sys.stdout, indent=2)
         print()
