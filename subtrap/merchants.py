@@ -34,6 +34,11 @@ KNOWN = {
     "Xbox Game Pass": (["xbox", "game pass"], "https://account.microsoft.com/services"),
     "PlayStation Plus": (["playstation", "sony interactive"], "https://www.playstation.com/en-us/support/subscriptions/cancel-playstation-subscriptions/"),
     "Nintendo Online": (["nintendo"], "https://accounts.nintendo.com/shop/subscription"),
+    "JioHotstar": (["jiohotstar", "hotstar", "jiostar"], "https://www.hotstar.com"),
+    "ZEE5": (["zee5"], "https://www.zee5.com"),
+    "SonyLIV": (["sonyliv", "sony liv"], "https://www.sonyliv.com"),
+    "Swiggy One": (["swiggy one", "swiggy"], "https://www.swiggy.com"),
+    "Zomato Gold": (["zomato gold", "zomato"], "https://www.zomato.com"),
 }
 
 _NOISE = re.compile(
