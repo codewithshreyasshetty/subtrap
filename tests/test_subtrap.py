@@ -66,3 +66,12 @@ class Stopped(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewMerchants(unittest.TestCase):
+    def test_descriptors(self):
+        from subtrap.merchants import normalize
+        for desc, name in [("CRUNCHYROLL*MEMBERSHIP", "Crunchyroll"), ("GITHUB, INC.", "GitHub"),
+                           ("WMT PLUS NOV 2026", "Walmart+"), ("CALM.COM SAN FRANCISCO", "Calm"),
+                           ("CALMING TEAS LLC", "Calming Teas")]:
+            self.assertEqual(normalize(desc), name)

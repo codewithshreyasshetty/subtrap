@@ -34,6 +34,19 @@ KNOWN = {
     "Xbox Game Pass": (["xbox", "game pass"], "https://account.microsoft.com/services"),
     "PlayStation Plus": (["playstation", "sony interactive"], "https://www.playstation.com/en-us/support/subscriptions/cancel-playstation-subscriptions/"),
     "Nintendo Online": (["nintendo"], "https://accounts.nintendo.com/shop/subscription"),
+    "Crunchyroll": (["crunchyroll"], "https://www.crunchyroll.com/account/membership"),
+    "Twitch": (["twitch"], "https://www.twitch.tv/subscriptions"),
+    "Notion": (["notion.so", "notion labs"], "https://www.notion.so/help/upgrade-or-downgrade-your-plan"),
+    "GitHub": (["github"], "https://github.com/settings/billing"),
+    "Headspace": (["headspace"], "https://www.headspace.com/subscriptions"),
+    "Calm": (["calm.com"], "https://www.calm.com/account"),
+    "Tinder": (["tinder"], "https://help.tinder.com"),
+    "Bumble": (["bumble"], "https://bumble.com/help"),
+    "Hinge": (["hinge"], "https://help.hinge.co"),
+    "Strava": (["strava"], "https://www.strava.com/account"),
+    "NordVPN": (["nordvpn", "nordsec"], "https://my.nordaccount.com"),
+    "ExpressVPN": (["expressvpn"], "https://www.expressvpn.com/subscriptions"),
+    "Walmart+": (["walmart+", "walmart plus", "wmt plus"], "https://www.walmart.com/plus/account"),
 }
 
 _NOISE = re.compile(
