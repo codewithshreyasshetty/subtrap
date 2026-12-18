@@ -37,6 +37,7 @@ $ subtrap statement.csv
 pip install git+https://github.com/hacker20028/subtrap
 subtrap my-statement.csv            # or several files: subtrap jan.csv feb.csv
 subtrap my-statement.csv --json     # for scripts
+subtrap my-statement.csv --html report.html   # open it in your browser
 subtrap statement.ofx next.qfx      # different statement formats can be combined
 ```
 
@@ -54,7 +55,7 @@ Try it without your own data: `subtrap examples/sample.csv`
 - [x] OFX/QFX files
 - [ ] PDF statements
 - [ ] Non-USD currencies and locale date formats out of the box
-- [ ] A simple HTML report you can open in a browser
+- [x] A simple HTML report you can open in a browser
 - [ ] Reminder file (.ics) before each renewal
 - [ ] "Duplicate services" warnings (three music apps?)
 

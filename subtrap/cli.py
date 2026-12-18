@@ -7,12 +7,14 @@ from pathlib import Path
 from . import __version__
 from .detect import detect
 from .io import load_csv, load_ofx
+from .report import render_html
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="subtrap", description="Find the subscriptions hiding in your bank statement. Nothing leaves your computer.")
     p.add_argument("statement", nargs="+", help="one or more CSV, OFX or QFX exports from your bank or card")
     p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.add_argument("--html", metavar="FILE", help="also write a report you can open in a browser")
     p.add_argument("--dayfirst", action="store_true", help="CSV dates look like 31/01/2026")
     p.add_argument("--charges-positive", action="store_true", help="your CSV writes charges as positive numbers")
     p.add_argument("--version", action="version", version=f"subtrap {__version__}")
@@ -28,6 +30,9 @@ def main(argv=None):
             txns += load_csv(path, charges_negative=False if a.charges_positive else None, dayfirst=a.dayfirst)
     today = max((t.day for t in txns), default=date.today())
     subs = detect(txns, today=today)
+    if a.html:
+        Path(a.html).write_text(render_html(subs, today), encoding="utf-8")
+        print(f"  report written to {a.html}", file=sys.stderr)
     if a.json:
         json.dump([{**s.__dict__, "first": str(s.first), "last": str(s.last)} for s in subs], sys.stdout, indent=2)
         print()
