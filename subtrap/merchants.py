@@ -37,8 +37,8 @@ KNOWN = {
     "JioHotstar": (["jiohotstar", "hotstar", "jiostar"], "https://www.hotstar.com"),
     "ZEE5": (["zee5"], "https://www.zee5.com"),
     "SonyLIV": (["sonyliv", "sony liv"], "https://www.sonyliv.com"),
-    "Swiggy One": (["swiggy one", "swiggy"], "https://www.swiggy.com"),
-    "Zomato Gold": (["zomato gold", "zomato"], "https://www.zomato.com"),
+    "Swiggy One": (["swiggy one"], "https://www.swiggy.com"),
+    "Zomato Gold": (["zomato gold"], "https://www.zomato.com"),
 }
 
 _NOISE = re.compile(
