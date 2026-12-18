@@ -24,8 +24,8 @@ $ subtrap statement.csv
 
 - **Private.** Your statement never leaves your computer. No account, no bank login,
   no server, no dependencies. Read the code; it's a few hundred lines.
-- **Works with any bank.** Export a CSV from your bank or card website and point
-  subtrap at it. It figures out the columns (Date / Posted Date, Amount / Debit+Credit,
+- **Works with any bank.** Export CSV, OFX or QFX from your bank or card website and point
+  subtrap at it. It figures out the CSV columns (Date / Posted Date, Amount / Debit+Credit,
   negative or positive charges, `$`, parentheses...).
 - **Catches the sneaky stuff:** trials that turned paid, price hikes, yearly renewals
   you forgot about, and subscriptions that already stopped.
@@ -37,19 +37,27 @@ $ subtrap statement.csv
 pip install git+https://github.com/hacker20028/subtrap
 subtrap my-statement.csv            # or several files: subtrap jan.csv feb.csv
 subtrap my-statement.csv --json     # for scripts
+subtrap my-statement.csv --html report.html   # open it in your browser
+subtrap my-statement.csv --ics renewals.ics   # calendar reminder 3 days before each renewal
+subtrap statement.ofx next.qfx      # different statement formats can be combined
 ```
 
 Tip: export **3 or more months**; a year finds the annual renewals too.
+
+OFX/QFX imports read posted bank and card transactions from OFX 1.x SGML or 2.x XML files.
+They use the statement's posted date and treat negative amounts as charges; `--dayfirst` and
+`--charges-positive` only affect CSV inputs. Currency conversion and investment records are not supported.
 
 Try it without your own data: `subtrap examples/sample.csv`
 
 ## Roadmap
 
 - [ ] More merchants and cancel links (help wanted, it's a one-line PR)
-- [ ] OFX/QFX files, PDF statements
+- [x] OFX/QFX files
+- [ ] PDF statements
 - [ ] Non-USD currencies and locale date formats out of the box
-- [ ] A simple HTML report you can open in a browser
-- [ ] Reminder file (.ics) before each renewal
+- [x] A simple HTML report you can open in a browser
+- [x] Reminder file (.ics) before each renewal
 - [ ] "Duplicate services" warnings (three music apps?)
 
 ## Contributing

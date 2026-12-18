@@ -1,8 +1,12 @@
-"""Read bank/card CSV exports with whatever column names your bank picked."""
+"""Read bank and card statement exports."""
 import csv
+import math
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
+from html import unescape
+from pathlib import Path
+from xml.etree import ElementTree
 
 DATE_COLS = ["date", "transaction date", "posted date", "posting date", "trans. date", "booking date"]
 DESC_COLS = ["description", "merchant", "payee", "name", "details", "narrative", "memo"]
@@ -86,4 +90,73 @@ def load_csv(path, charges_negative=None, dayfirst=False):
         charge = -v if charges_negative else v
         if charge > 0:
             out.append(Txn(d, desc, round(charge, 2)))
+    return out
+
+
+def _ofx_xml_records(data):
+    def tag(node):
+        return node.tag.rsplit("}", 1)[-1].upper()
+
+    try:
+        root = ElementTree.fromstring(data)
+    except ElementTree.ParseError as e:
+        raise ValueError("invalid OFX XML statement") from e
+    if tag(root) != "OFX":
+        raise ValueError("missing OFX statement")
+    for node in root.iter():
+        if tag(node) == "STMTTRN":
+            yield {tag(child): (child.text or "").strip() for child in node}
+
+
+def _ofx_sgml_records(data):
+    # OFX 1.x header precedes the SGML payload; leaf tags may omit end tags.
+    start = re.search(rb"<OFX\s*>", data, re.I)
+    if not start:
+        raise ValueError("missing OFX statement")
+    header = {key.upper(): value for key, value in
+              re.findall(rb"^(\w+):[ \t]*([^\r\n]+)", data[:start.start()], re.M)}
+    charset = header.get(b"CHARSET", b"").strip().upper()
+    encoding = header.get(b"ENCODING", b"").strip().upper()
+    if charset in (b"1252", b"WINDOWS-1252", b"CP1252"):
+        codec = "cp1252"
+    elif charset in (b"8859-1", b"ISO-8859-1"):
+        codec = "iso-8859-1"
+    elif encoding == b"USASCII" and charset in (b"", b"NONE"):
+        codec = "ascii"
+    else:
+        codec = "utf-8"
+    try:
+        text = data[start.start():].decode(codec)
+    except UnicodeError as e:
+        raise ValueError("cannot decode OFX statement text") from e
+    if not re.search(r"</OFX\s*>\s*$", text, re.I):
+        raise ValueError("OFX statement has no closing OFX tag")
+    for row in re.findall(r"<STMTTRN\s*>(.*?)</STMTTRN\s*>", text, re.I | re.S):
+        fields = re.findall(r"<(DTPOSTED|TRNAMT|NAME|MEMO)\s*>([^<]*)", row, re.I)
+        yield {key.upper(): unescape(value.strip()) for key, value in fields}
+
+
+def load_ofx(path):
+    """Return money-out Txns from a local OFX/QFX bank or card statement."""
+    data = Path(path).read_bytes()
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]
+    if data.lstrip()[:10].upper() == b"OFXHEADER:":
+        records = _ofx_sgml_records(data)
+    else:
+        records = _ofx_xml_records(data)
+
+    out = []
+    for row in records:
+        posted = row.get("DTPOSTED", "")[:8]
+        desc = row.get("NAME") or row.get("MEMO")
+        if not desc or not re.fullmatch(r"[0-9]{8}", posted):
+            continue
+        try:
+            day = datetime.strptime(posted, "%Y%m%d").date()
+            amount = float(row.get("TRNAMT", ""))
+        except ValueError:
+            continue
+        if math.isfinite(amount) and amount < 0:
+            out.append(Txn(day, desc, round(-amount, 2)))
     return out

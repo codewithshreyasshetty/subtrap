@@ -66,3 +66,33 @@ class Stopped(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewMerchants(unittest.TestCase):
+    def test_descriptors(self):
+        from subtrap.merchants import normalize
+        for desc, name in [("CRUNCHYROLL*MEMBERSHIP", "Crunchyroll"), ("GITHUB, INC.", "GitHub"),
+                           ("WMT PLUS NOV 2026", "Walmart+"), ("CALM.COM SAN FRANCISCO", "Calm"),
+                           ("CALMING TEAS LLC", "Calming Teas")]:
+            self.assertEqual(normalize(desc), name)
+
+
+class FriendlyErrors(unittest.TestCase):
+    def _run(self, *args):
+        import subprocess, sys
+        return subprocess.run([sys.executable, "-m", "subtrap", *args], capture_output=True, text=True)
+
+    def test_unknown_columns_points_to_issue(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.csv")
+            open(p, "w").write("Foo,Bar\n1,2\n")
+            r = self._run(p)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("issues/4", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_missing_file(self):
+        r = self._run("definitely-not-here.csv")
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Traceback", r.stderr)
