@@ -29,7 +29,18 @@ def main(argv=None):
             except (OSError, ValueError) as e:
                 p.error(f"{path}: {e}")
         else:
-            txns += load_csv(path, charges_negative=False if a.charges_positive else None, dayfirst=a.dayfirst)
+            try:
+                txns += load_csv(path, charges_negative=False if a.charges_positive else None, dayfirst=a.dayfirst)
+            except OSError as e:
+                p.error(f"{path}: {e.strerror or e}")
+            except (ValueError, UnicodeError) as e:
+                hint = ""
+                if "columns" in str(e):
+                    hint = ("\n  Your bank uses column names subtrap doesn't know yet. Post the header row (no amounts!) at"
+                            "\n  https://github.com/hacker20028/subtrap/issues/4 and we'll add it.")
+                elif "date" in str(e) and not a.dayfirst:
+                    hint = "\n  If your dates look like 31/01/2026, try --dayfirst."
+                p.error(f"{path}: {e}{hint}")
     today = max((t.day for t in txns), default=date.today())
     subs = detect(txns, today=today)
     if a.html:
